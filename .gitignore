@@ -1,2 +1,5 @@
 CVS/
 .DS_Store
+cmd/navigator-mac/node_modules/
+cmd/navigator-mac/dist/
+cmd/navigator-mac/assets/Navigator.iconset/

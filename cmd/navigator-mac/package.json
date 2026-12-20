@@ -1,0 +1,17 @@
+{
+  "name": "netscape-navigator",
+  "productName": "Netscape Navigator",
+  "version": "4.08.0",
+  "description": "Netscape Navigator chrome on a modern Chromium engine",
+  "main": "main.js",
+  "author": "Netscape Communications Corporation",
+  "license": "NPL-1.0",
+  "scripts": {
+    "assets": "python3 tools/extract_assets.py",
+    "start": "electron .",
+    "pack": "bash tools/package-mac.sh"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7"
+  }
+}

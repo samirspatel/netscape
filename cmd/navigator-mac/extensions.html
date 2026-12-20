@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Extensions</title>
+  <style>
+    html, body {
+      margin: 0;
+      background: #c0c0c0;
+      color: #000;
+      font: 13px "Microsoft Sans Serif", Tahoma, sans-serif;
+    }
+    body { padding: 12px; }
+    h1 { font-size: 16px; margin: 0 0 8px; }
+    p { margin: 0 0 10px; }
+    .row { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+    button, input {
+      font: 13px "Microsoft Sans Serif", Tahoma, sans-serif;
+    }
+    button {
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      padding: 4px 10px;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      padding: 4px 6px;
+    }
+    #list {
+      background: #fff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      min-height: 180px;
+      max-height: 240px;
+      overflow: auto;
+      padding: 6px;
+    }
+    .ext {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #c0c0c0;
+    }
+    .meta { font-size: 11px; color: #333; }
+    #status { min-height: 32px; margin-top: 8px; }
+    .note { font-size: 11px; }
+  </style>
+</head>
+<body>
+  <h1>Extensions</h1>
+  <p>Install an unpacked folder, a .crx or .zip package, or a Chrome Web Store URL or id.</p>
+  <div class="row">
+    <button type="button" id="install-folder">Load Unpacked...</button>
+    <button type="button" id="install-file">Install CRX or ZIP...</button>
+  </div>
+  <div class="row">
+    <input id="source" type="text" spellcheck="false" placeholder="Chrome Web Store URL or extension id">
+    <button type="button" id="install-source">Install</button>
+  </div>
+  <div id="list"></div>
+  <div id="status"></div>
+  <p class="note">Electron loads unpacked Chrome extensions and supports only a subset of Chrome APIs. Native messaging, sync, and many store extensions will not fully work.</p>
+  <script src="extensions-ui.js"></script>
+</body>
+</html>
