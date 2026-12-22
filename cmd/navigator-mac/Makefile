@@ -3,19 +3,22 @@
 # Chromium. The artwork and icon are checked in, so a build needs only npm.
 
 APP := $(CURDIR)/dist/Netscape Navigator.app
+ELECTRON := node_modules/electron/dist/Electron.app
 
 .PHONY: all start pack run theme
 
 all: pack
 
-node_modules/electron: package.json
+# npm installs only a launcher for Electron; the second step downloads the app.
+$(ELECTRON): package.json
 	npm install
-	touch node_modules/electron
+	npx --no install-electron
+	touch $(ELECTRON)
 
-start: node_modules/electron
+start: $(ELECTRON)
 	npx electron .
 
-pack: node_modules/electron
+pack: $(ELECTRON)
 	bash tools/package-mac.sh
 
 run: pack
