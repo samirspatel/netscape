@@ -3,6 +3,7 @@
 const { app, session, BrowserWindow, dialog, net } = require("electron");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const { execFileSync } = require("child_process");
 
 const STORE_ID = /^[a-p]{32}$/;
@@ -67,6 +68,45 @@ function crxToZipBuffer(buf) {
   throw new Error("Unsupported CRX version " + version);
 }
 
+// Read one level of a protobuf message as [field number, bytes] pairs.
+function protoFields(buf) {
+  const fields = [];
+  let at = 0;
+  const varint = () => {
+    let value = 0;
+    for (let shift = 1; ; shift *= 128) {
+      const byte = buf[at];
+      at += 1;
+      value += (byte & 127) * shift;
+      if (!(byte & 128)) return value;
+    }
+  };
+  while (at < buf.length) {
+    const tag = varint();
+    if (tag % 8 !== 2) throw new Error("Unexpected CRX header");
+    const length = varint();
+    fields.push([Math.floor(tag / 8), buf.subarray(at, at + length)]);
+    at += length;
+  }
+  return fields;
+}
+
+// An extension's ID is a hash of its public key. Unpacking drops the key, and
+// services such as 1Password only answer the ID they published, so find the key
+// in the package and put it in the manifest.
+function crxPublicKey(buf) {
+  if (buf.readUInt32LE(4) !== 3) return buf.subarray(16, 16 + buf.readUInt32LE(8));
+  const header = protoFields(buf.subarray(12, 12 + buf.readUInt32LE(8)));
+  const signed = header.find(([field]) => field === 10000);
+  const id = signed && protoFields(signed[1])[0][1];
+  for (const [field, proof] of header) {
+    if (field !== 2 && field !== 3) continue;
+    const key = protoFields(proof).find(([n]) => n === 1)?.[1];
+    if (key && id && crypto.createHash("sha256").update(key).digest().subarray(0, 16).equals(id)) return key;
+  }
+  return null;
+}
+
 function unpackZip(zipPath, dest) {
   fs.mkdirSync(dest, { recursive: true });
   execFileSync("unzip", ["-o", "-q", zipPath, "-d", dest]);
@@ -119,6 +159,14 @@ function loadedByPath(manifestDir) {
   return session.defaultSession.extensions.getAllExtensions().find((ext) => ext.path === manifestDir) || null;
 }
 
+// Only ever deletes Navigator's own unpacked copy, never a folder you chose.
+function deleteFiles(entry) {
+  const root = extensionsRoot() + path.sep;
+  if (!entry.path?.startsWith(root)) return;
+  const top = entry.path.slice(root.length).split(path.sep)[0];
+  if (top) fs.rmSync(root + top, { recursive: true, force: true });
+}
+
 async function loadUnpacked(dir) {
   const manifestDir = findManifestDir(dir);
   const already = loadedByPath(manifestDir);
@@ -127,7 +175,9 @@ async function loadUnpacked(dir) {
     (await session.defaultSession.extensions.loadExtension(manifestDir, {
       allowFileAccess: false,
     }));
-  const entries = readRegistry().filter((item) => item.id !== loaded.id && item.path !== manifestDir);
+  const known = readRegistry();
+  known.filter((item) => item.id === loaded.id && item.path !== manifestDir).forEach(deleteFiles);
+  const entries = known.filter((item) => item.id !== loaded.id && item.path !== manifestDir);
   entries.push({
     id: loaded.id,
     name: loaded.name,
@@ -152,14 +202,22 @@ async function installFromFolder(folder) {
   return loadUnpacked(dest);
 }
 
-async function installFromCrx(crxPath) {
-  const buf = fs.readFileSync(crxPath);
+async function installFromCrx(buf) {
   const zipBuf = crxToZipBuffer(buf);
   const dest = path.join(extensionsRoot(), "crx-" + Date.now());
   fs.mkdirSync(dest, { recursive: true });
   const zipPath = path.join(dest, "extension.zip");
   fs.writeFileSync(zipPath, zipBuf);
   const unpacked = unpackZip(zipPath, path.join(dest, "unpacked"));
+  fs.rmSync(zipPath);
+  const key = crxPublicKey(buf);
+  if (key) {
+    const file = path.join(unpacked, "manifest.json");
+    // Some manifests start with a byte order mark, which JSON.parse rejects.
+    const manifest = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+    manifest.key = key.toString("base64");
+    fs.writeFileSync(file, JSON.stringify(manifest, null, 2));
+  }
   return loadUnpacked(unpacked);
 }
 
@@ -170,11 +228,7 @@ async function installFromStore(raw) {
   if (buf.slice(0, 4).toString() !== "Cr24") {
     throw new Error("Chrome Web Store did not return a CRX package for " + id);
   }
-  const dest = path.join(extensionsRoot(), id);
-  fs.mkdirSync(dest, { recursive: true });
-  const crxPath = path.join(dest, "extension.crx");
-  fs.writeFileSync(crxPath, buf);
-  return installFromCrx(crxPath);
+  return installFromCrx(buf);
 }
 
 async function installFromSource(raw) {
@@ -187,7 +241,7 @@ async function installFromSource(raw) {
       const dest = path.join(extensionsRoot(), "zip-" + Date.now());
       return loadUnpacked(unpackZip(text, dest));
     }
-    return installFromCrx(text);
+    return installFromCrx(fs.readFileSync(text));
   }
   if (parseStoreId(text) || /chromewebstore\.google\.com|chrome\.google\.com\/webstore/.test(text)) {
     return installFromStore(text);
@@ -244,7 +298,8 @@ function openExtension(id) {
   const ext = session.defaultSession.extensions.getExtension(id);
   if (!ext) throw new Error("Extension is not loaded");
   const popup = popupPath(ext);
-  const target = popup ? ext.url.replace(/\/$/, "") + "/" + popup.replace(/^\//, "") : ext.url;
+  if (!popup) throw new Error(ext.name + " has no window to open. It works on web pages by itself.");
+  const target = ext.url.replace(/\/$/, "") + "/" + popup.replace(/^\//, "");
   const win = new BrowserWindow({
     width: 420,
     height: 560,
@@ -253,7 +308,7 @@ function openExtension(id) {
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
     },
   });
   win.loadURL(target).catch((err) => {
@@ -264,7 +319,9 @@ function openExtension(id) {
 
 function removeInstalled(id) {
   session.defaultSession.extensions.removeExtension(id);
-  writeRegistry(readRegistry().filter((item) => item.id !== id));
+  const known = readRegistry();
+  known.filter((item) => item.id === id).forEach(deleteFiles);
+  writeRegistry(known.filter((item) => item.id !== id));
 }
 
 function publicExtension(ext) {
@@ -291,7 +348,7 @@ function showManager(parent) {
     height: 520,
     title: "Extensions",
     parent: parent || undefined,
-    backgroundColor: "#c0c0c0",
+    backgroundColor: "#c7d0d9",
     webPreferences: {
       preload: path.join(__dirname, "preload-extensions.js"),
       contextIsolation: true,
@@ -299,21 +356,11 @@ function showManager(parent) {
       sandbox: true,
     },
   });
-  managerWin.loadFile(path.join(__dirname, "extensions.html"));
+  managerWin.loadFile(path.join(__dirname, "..", "ui", "extensions.html"));
   managerWin.on("closed", () => {
     managerWin = null;
   });
   return managerWin;
-}
-
-async function promptInstall(parent) {
-  showManager(parent);
-  return null;
-}
-
-async function showInstalled(parent) {
-  showManager(parent);
-  return listInstalled();
 }
 
 async function installFromArgv(argv = process.argv) {
@@ -385,8 +432,6 @@ module.exports = {
   listInstalled,
   openExtension,
   removeInstalled,
-  promptInstall,
-  showInstalled,
   showManager,
   registerIpc,
 };

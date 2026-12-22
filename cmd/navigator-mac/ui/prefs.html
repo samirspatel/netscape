@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Preferences</title>
+  <link rel="stylesheet" href="dialog.css">
+</head>
+<body>
+  <fieldset>
+    <legend>Home Page</legend>
+    <div class="row"><label for="home">Location:</label><input id="home" type="text" spellcheck="false"></div>
+    <div class="row"><button id="use-current">Use Current Page</button><button id="use-default">Restore Default</button></div>
+  </fieldset>
+  <fieldset>
+    <legend>Internet Search</legend>
+    <div class="row"><label for="engine">Search using:</label><select id="engine"></select></div>
+  </fieldset>
+  <fieldset>
+    <legend>Appearance and System</legend>
+    <label class="row"><input id="scrollbars" type="checkbox">Use Netscape scrollbars in web pages</label>
+    <div class="row"><button id="default">Set as Default Browser</button><span id="default-note" class="note"></span></div>
+  </fieldset>
+  <fieldset>
+    <legend>Privacy</legend>
+    <div class="row"><button id="clear">Clear Private Data...</button><span class="note">History is never saved to disk.</span></div>
+  </fieldset>
+  <script src="prefs.js"></script>
+</body>
+</html>

@@ -1,17 +1,19 @@
 {
   "name": "netscape-navigator",
   "productName": "Netscape Navigator",
-  "version": "4.08.0",
-  "description": "Netscape Navigator chrome on a modern Chromium engine",
-  "main": "main.js",
+  "version": "7.2.0",
+  "description": "Netscape 7 for Mac look on a current Chromium engine",
+  "main": "src/main.js",
   "author": "Netscape Communications Corporation",
   "license": "NPL-1.0",
   "scripts": {
-    "assets": "python3 tools/extract_assets.py",
     "start": "electron .",
     "pack": "bash tools/package-mac.sh"
   },
   "devDependencies": {
-    "electron": "^39.2.7"
+    "electron": "^45.8.2"
+  },
+  "dependencies": {
+    "electron-chrome-extensions": "^4.10.0"
   }
 }

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src file: data: http: https:; style-src 'self' file: 'unsafe-inline'">
+  <title>Netscape</title>
+  <link rel="stylesheet" href="chrome.css">
+</head>
+<body>
+<div id="frame"><div id="bevel">
+  <div id="titlebar">
+    <button id="close-box" class="box" data-cmd="win-close" title="Close" tabindex="-1"></button>
+    <div class="stripes"></div>
+    <div id="title"><span>Netscape</span></div>
+    <div class="stripes"></div>
+    <button id="zoom-box" class="box" data-cmd="win-zoom" title="Zoom" tabindex="-1"></button>
+    <button id="shade-box" class="box" data-cmd="win-shade" title="Collapse" tabindex="-1"></button>
+  </div>
+
+  <div id="content">
+    <div id="navbar">
+      <div class="grippy primary" data-toggle="navbarOpen" title="Navigation Toolbar"><i></i></div>
+      <div class="holder">
+        <button id="back" class="nav" title="Go back one page" tabindex="-1"></button>
+        <button id="forward" class="nav" title="Go forward one page" tabindex="-1"></button>
+        <button id="reload" class="nav" title="Reload this page" tabindex="-1"></button>
+        <button id="stop" class="nav" title="Stop loading this page" tabindex="-1"></button>
+        <div id="nav-inner">
+          <button id="keyword" title="Recently visited in this tab" tabindex="-1"></button>
+          <div id="urlbar">
+            <img id="proxy" alt="" title="Click to bookmark this page">
+            <input id="location" type="text" spellcheck="false" autocomplete="off" aria-label="Location">
+            <button id="history-drop" title="Recent locations" tabindex="-1"></button>
+          </div>
+          <button id="search" class="push" title="Search the web for the text in the location field" tabindex="-1"><img src="../assets/modern/search.gif" alt=""><b>Search</b></button>
+        </div>
+        <div id="print-wrap">
+          <button id="print" title="Print this page" tabindex="-1"></button>
+          <button id="print-drop" title="Print options" tabindex="-1"></button>
+        </div>
+        <button id="throbber" title="Go to the home page" tabindex="-1"><img id="throbber-img" alt="Netscape" src="../assets/modern/throbber-single.gif" width="38" height="38"></button>
+      </div>
+    </div>
+
+    <div id="personalbar">
+      <div class="grippy" data-toggle="personalOpen" title="Personal Toolbar"><i></i></div>
+      <button id="sidebar-tab" title="Open or close My Sidebar" tabindex="-1"></button>
+      <div class="items">
+        <button data-go="https://mail.google.com/" tabindex="-1"><img src="../assets/modern/mail-16.gif" width="16" alt="">Mail</button>
+        <button data-panel="buddies" tabindex="-1"><img src="../assets/modern/aim-16.gif" width="16" alt="">AIM</button>
+        <button data-cmd="home" tabindex="-1"><img src="../assets/modern/home.gif" width="22" alt="">Home</button>
+        <button data-go="https://radio.garden/" tabindex="-1"><img src="../assets/modern/radio-btn.gif" width="22" alt="">Radio</button>
+        <button data-go="https://isp.netscape.com/" tabindex="-1"><img src="../assets/modern/mynetscape-btn.gif" width="22" alt="">Netscape</button>
+        <button data-cmd="search" tabindex="-1"><img src="../assets/modern/search-btn.gif" width="22" alt="">Search</button>
+        <span class="separator"></span>
+        <button id="bookmarks-folder" tabindex="-1"><img src="../assets/modern/bookmark-folder-closed.gif" width="16" alt="">Bookmarks</button>
+      </div>
+      <div id="extensions"></div>
+    </div>
+
+    <div id="middle">
+      <div id="sidebar">
+        <div id="sidebar-header"><b>My Sidebar</b><button id="panels" tabindex="-1">Tabs<img src="../assets/modern/sbpicker-arrow.gif" alt=""></button><button id="sidebar-close" title="Close My Sidebar" tabindex="-1"></button></div>
+        <div id="panel-list"></div>
+      </div>
+      <div id="splitter"><i title="Close My Sidebar"></i></div>
+      <div id="browser">
+        <div id="tabstrip">
+          <button id="new-tab" title="Open a new tab" tabindex="-1"></button>
+          <div id="tabs" role="tablist"></div>
+          <div class="fill"></div>
+          <div class="close-wrap"><button id="close-tab" title="Close this tab" tabindex="-1"></button></div>
+        </div>
+        <div id="findbar" hidden>
+          <label for="find">Find:</label>
+          <input id="find" class="field" type="text" spellcheck="false">
+          <button id="find-prev" class="push" tabindex="-1">Previous</button>
+          <button id="find-next" class="push" tabindex="-1">Next</button>
+          <span id="find-count"></span>
+          <button id="find-close" title="Close" tabindex="-1"></button>
+        </div>
+        <div id="hole"></div>
+      </div>
+    </div>
+
+    <div id="statusbar">
+      <div class="panel components">
+        <button id="mini-nav" data-cmd="new-window" title="New Navigator window" tabindex="-1"></button>
+        <button id="mini-mail" data-go="https://mail.google.com/" title="Mail" tabindex="-1"></button>
+        <button id="mini-aim" data-panel="buddies" title="Buddy List" tabindex="-1"></button>
+        <button id="mini-comp" data-cmd="source" title="Page source" tabindex="-1"></button>
+        <button id="mini-addr" data-panel="bookmarks" title="Bookmarks" tabindex="-1"></button>
+      </div>
+      <div class="panel text"><span id="status"></span></div>
+      <div class="panel meter"><div id="progress"></div></div>
+      <div class="panel"><img id="online" src="../assets/modern/online.gif" width="26" height="12" alt="Online"></div>
+      <div class="panel"><button id="security" title="Page security" tabindex="-1"></button></div>
+      <div id="grow"></div>
+    </div>
+  </div>
+</div></div>
+<script src="chrome.js"></script>
+</body>
+</html>

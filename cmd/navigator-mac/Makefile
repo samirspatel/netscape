@@ -1,27 +1,27 @@
 # Modern Mac frontend. The 1998 CodeWarrior projects in cmd/macfe cannot
-# target current macOS; this directory rebuilds Navigator chrome on Chromium.
+# target current macOS; this directory puts the Netscape 7.02 window around
+# Chromium. The artwork and icon are checked in, so a build needs only npm.
 
-ROOT := $(abspath ../..)
-APP  := $(CURDIR)/dist/Netscape Navigator.app
+APP := $(CURDIR)/dist/Netscape Navigator.app
 
-.PHONY: all assets start pack run clean-hint
+.PHONY: all start pack run theme
 
 all: pack
 
-assets:
-	python3 tools/extract_assets.py
-	@if [ -d assets/Navigator.iconset ]; then \
-	  iconutil -c icns assets/Navigator.iconset -o assets/Navigator.icns; \
-	fi
-
-node_modules/electron:
+node_modules/electron: package.json
 	npm install
+	touch node_modules/electron
 
-start: assets node_modules/electron
+start: node_modules/electron
 	npx electron .
 
-pack: assets node_modules/electron
+pack: node_modules/electron
 	bash tools/package-mac.sh
 
 run: pack
 	open "$(APP)"
+
+# Re-extract the artwork: make theme INSTALLER=~/Downloads/netscape702.bin
+theme:
+	python3 tools/extract-theme.py "$(INSTALLER)"
+	python3 tools/make-icon.py

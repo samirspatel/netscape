@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Suggestions</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; font: 11px Geneva, sans-serif; cursor: default; user-select: none; }
+    #list { height: 100%; border: 1px solid #6b747e; }
+    .row { height: 20px; display: flex; align-items: center; gap: 12px; padding: 0 8px; white-space: nowrap; }
+    .row b { font-weight: normal; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; max-width: 60%; }
+    .row span { color: #556; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .row.search { background: #dde3eb; border-top: 1px solid #b1bbc5; }
+    .row.active, .row:hover { background: #9499ac; color: #fff; }
+    .row.active span, .row:hover span { color: #fff; }
+  </style>
+</head>
+<body>
+  <div id="list"></div>
+  <script src="suggest.js"></script>
+</body>
+</html>

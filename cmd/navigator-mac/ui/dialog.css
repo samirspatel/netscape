@@ -1,0 +1,30 @@
+/* Shared look for the utility windows, from the Netscape 7 Modern theme. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #c7d0d9; color: #000; font: 12px Geneva, sans-serif; cursor: default; user-select: none; }
+p { margin: 0; line-height: 1.4; }
+.row { display: flex; align-items: center; gap: 8px; }
+.end { justify-content: flex-end; margin-top: auto; }
+label { flex: none; }
+button {
+  height: 24px; padding: 0 12px; border: 1px solid #000; border-radius: 3px; background: #aab6c4; color: #000; font: bold 11px Geneva, sans-serif; outline: 0;
+  box-shadow: inset 1px 1px #bbc6d1, inset 2px 2px #b1bbc9, inset -1px 0 #a2aebb, inset 0 -1px #97a6b6;
+}
+button:active { background: #90a1b3; color: #fff; box-shadow: inset 1px 1px #8290a5; }
+button:focus-visible { outline: 2px solid #98a5b2; }
+button:disabled { border-color: #8290a5; background: #b7bfcb; color: #8c99ab; }
+input[type="text"], input[type="password"], select {
+  flex: 1; min-width: 0; height: 24px; padding: 0 6px; border: 1px solid #000; border-radius: 0; background: #edf5f7; font: 12px Geneva, sans-serif; outline: 0;
+  box-shadow: inset 1px 1px #a7baca; user-select: text;
+}
+input:focus, select:focus { background: #fff; }
+.list { flex: 1; min-height: 0; overflow: auto; background: #fff; border: 1px solid #000; }
+.item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-bottom: 1px solid #c7d0d9; }
+.item .info { flex: 1; min-width: 0; }
+.item .info div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta, .note { font-size: 10px; color: #494f5d; }
+.empty { padding: 12px; color: #494f5d; }
+.bar { height: 8px; margin: 4px 0; border: 1px solid #8997a1; background: #c7d0d9; }
+.bar i { display: block; height: 100%; background: #6b7b8d; }
+fieldset { margin: 0; padding: 10px 12px 12px; border: 1px solid #86929e; display: flex; flex-direction: column; gap: 8px; }
+legend { font-weight: bold; }

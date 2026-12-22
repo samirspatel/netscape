@@ -7,11 +7,15 @@ alwaysApply: true
 
 The 1998 tree in `cmd/macfe` targets CodeWarrior on PowerPC and will not build on current macOS. The runnable browser is `cmd/navigator-mac`.
 
-- Pages render with Chromium through Electron. Do not try to compile the original layout engine for daily browsing.
-- The window is a 1096x1020 skin of `cmd/navigator-mac/ref/ns47-window.png`. Chrome bars are sliced into left/fill/right under `assets/ns4/slices/`. Stretch only the flat fill. The home page is `assets/ns4/home-page.png`, kept at native aspect ratio and centered on black.
-- Keep the home window on those skins. Do not rebuild the 4.7 chrome from CSS approximations; the reference is a 2x pixel capture.
-- The throbber stays visible at 76x78, idles on `assets/throbber/00.png`, and loops `01.png` through `38.png` while a page is loading. It must not cover Stop. The 1998 `32winanim.bmp` dinosaur animation must not be used.
-- Build and run from the repo root with `make`. Dev: `make start`. After UI or asset changes, rebuild the `.app`. `tools/extract_assets.py` regenerates the chrome PNGs, slices, and throbber frames.
-- Keep `TOP_CHROME`, `STATUS_CHROME`, and `PAGE_INSET` in `main.js` aligned with the skin. Current values are `TOP_CHROME = 267`, `STATUS_CHROME = 42`, and `PAGE_INSET = 10`.
-- Chrome extensions install from Communicator or the Extensions menu. Electron loads unpacked folders only, so `.crx`, `.zip`, and Chrome Web Store IDs are unpacked into the persistent profile and reloaded on every launch.
+- The target look is Netscape 7.02 for classic Mac OS 9: the Modern theme inside a Platinum window. References are `cmd/navigator-mac/ref/ns7-mac.jpg` and `ns7-mac-google.png`. It is not the 4.7 Windows skin.
+- Pages render with Chromium through Electron, one `WebContentsView` per tab. Do not try to compile the original layout engine for daily browsing.
+- `src/` is the main process, `ui/` is the window and dialogs, `assets/modern/` is original artwork.
+- The files in `assets/modern/` are byte-for-byte from the Netscape 7.02 installer. Never redraw, resize or recompress them. `make theme INSTALLER=path/to/netscape702.bin` extracts them again and rebuilds the icon.
+- One original pixel is one CSS pixel. Colours and sizes in `ui/chrome.css` come from the 7.02 theme's own CSS. Compare against the references before changing them.
+- The throbber is `throbber-single.gif` when idle and `throbber-anim.gif` while loading, in a fixed 38x38 box. It must never move, resize or cover Stop. The 1998 `32winanim.bmp` dinosaur animation must not be used.
+- Menus are the native macOS menu bar, as on Mac OS 9. HTML menus inside the window would be hidden behind the page view, so use `Menu.popup`.
+- The page is positioned from insets the chrome reports by measuring `#hole`. There are no layout constants to keep in sync.
+- When the window leaves full screen, the page must leave HTML full screen too, or it covers the toolbars.
+- Build and run from the repo root with `make`. Dev: `make start`. After UI or asset changes, rebuild the `.app`.
+- Extensions install from Tools > Extensions. `electron-chrome-extensions` supplies the Chrome APIs Electron lacks, and `src/preload-crx.js` copies them to `browser.*`, which 1Password and uBlock Origin Lite use. CRX installs keep their Web Store ID by restoring the public key to the manifest.
 - Keep the persistent profile so extensions and site logins survive relaunch. Disable crash uploads, Chromium telemetry/background networking, and common tracker requests. Clear cache and in-window history on quit. Do not add analytics.

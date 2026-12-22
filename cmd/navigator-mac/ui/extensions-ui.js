@@ -9,13 +9,14 @@ function setStatus(text) {
 function render(items) {
   listEl.innerHTML = "";
   if (!items.length) {
-    listEl.textContent = "No extensions are installed.";
+    listEl.innerHTML = '<div class="empty">No extensions are installed.</div>';
     return;
   }
   for (const item of items) {
     const row = document.createElement("div");
-    row.className = "ext";
+    row.className = "item";
     const info = document.createElement("div");
+    info.className = "info";
     const name = document.createElement("div");
     name.textContent = item.name + " " + item.version;
     const meta = document.createElement("div");
@@ -24,6 +25,7 @@ function render(items) {
     info.appendChild(name);
     info.appendChild(meta);
     const actions = document.createElement("div");
+    actions.className = "row";
     const openBtn = document.createElement("button");
     openBtn.type = "button";
     openBtn.textContent = "Open";
